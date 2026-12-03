@@ -29,7 +29,7 @@ body{margin:0;background:#070A14;color:#E9E4D7;overflow:hidden;
 .wash.go{animation:washGo 1s ease-out forwards}
 @keyframes washGo{0%{opacity:0}35%{opacity:1}100%{opacity:0}}
 /* 第二拍：地面近照升起 */
-.groundwrap{position:absolute;inset:0;opacity:0;overflow:hidden;border-radius:14px}
+.groundwrap{position:absolute;inset:0;opacity:0;overflow:hidden;border-radius:14px;transition:opacity .8s}
 .groundwrap.on{opacity:1}
 .groundwrap img.bg{position:absolute;left:50%;bottom:-6%;transform:translateX(-50%);
   min-width:118%;min-height:118%;object-fit:cover;
@@ -138,8 +138,7 @@ function playSeq(){
   $('say').innerHTML='&nbsp;';
   var farImg=$('far').querySelector('img');
   farImg.style.animation='none';void farImg.offsetWidth;farImg.style.animation='';
-  setTimeout(function(){ // 白閃 + 切地面
-    $('wash').classList.remove('go');void $('wash').offsetWidth;$('wash').classList.add('go');
+  setTimeout(function(){ // 直接交叉淡接地面（定案：不用白閃）
     setTimeout(function(){
       warp=false;
       $('far').style.opacity='0';
