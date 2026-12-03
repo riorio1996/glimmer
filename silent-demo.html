@@ -40,8 +40,9 @@ body{margin:0;background:#070A14;color:#E9E4D7;overflow:hidden;
 /* 居民與關主 */
 .res{position:absolute;left:7%;bottom:9%;width:24%;opacity:0;z-index:3;
   filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+/* 鏡像翻轉面向右側的關主（面對面） */
 .res.on{animation:peek 1.4s ease-out forwards}
-@keyframes peek{0%{opacity:0;transform:translateX(-26px)}55%{opacity:1;transform:translateX(4px)}100%{opacity:1;transform:translateX(0)}}
+@keyframes peek{0%{opacity:0;transform:translateX(-26px) scaleX(-1)}55%{opacity:1;transform:translateX(4px) scaleX(-1)}100%{opacity:1;transform:translateX(0) scaleX(-1)}}
 .host{position:absolute;right:6%;bottom:8%;width:34%;opacity:0;z-index:3;
   filter:drop-shadow(0 10px 18px rgba(0,0,0,.6))}
 .host.on{animation:hostIn 1.2s cubic-bezier(.2,.9,.3,1) forwards}
