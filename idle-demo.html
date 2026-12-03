@@ -29,7 +29,8 @@ h1{font-size:1.3rem;letter-spacing:.32em;color:#F2EDE0;margin:.15rem 0 0;text-in
   align-items:center;justify-content:center;position:relative}
 .chara{position:relative;animation:bob 5s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
-.chara img{width:min(52vw,210px);filter:drop-shadow(0 16px 26px rgba(0,0,0,.6))}
+.chara img{width:min(78vw,330px);filter:drop-shadow(0 16px 26px rgba(0,0,0,.6));transition:width .3s}
+.chara.awake img{width:min(48vw,195px)}
 .halo{width:46%;height:13px;border-radius:50%;margin:-2px auto 0;
   background:radial-gradient(ellipse,rgba(68,72,157,.55),transparent 70%);
   animation:haloB 5s ease-in-out infinite}
@@ -72,7 +73,7 @@ h1{font-size:1.3rem;letter-spacing:.32em;color:#F2EDE0;margin:.15rem 0 0;text-in
 
   <div class="stage">
     <div class="chara" id="chara">
-      <img id="chara-img" src="assets/med-cat.webp" alt="你的角色">
+      <img id="chara-img" src="assets/lie-cat.webp" alt="你的角色">
       <div class="zzz" id="zzz"><span>Z</span><span>z</span><span>z</span></div>
     </div>
     <div class="halo"></div>
@@ -112,6 +113,7 @@ $('wake').addEventListener('click',function(){
   awake=true;
   $('zzz').style.display='none';
   var img=$('chara-img');
+  $('chara').classList.add('awake');
   img.style.transition='opacity .25s';img.style.opacity='0';
   setTimeout(function(){
     img.src='assets/char-cat.webp';
