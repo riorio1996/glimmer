@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>沉默星球・關主展示</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:#070A14;color:#E9E4D7;overflow:hidden;
+  font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;line-height:1.7}
+#space{position:fixed;inset:0;z-index:0}
+.app{position:relative;z-index:2;height:100dvh;max-width:430px;margin:0 auto;
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+  padding:max(1rem,env(safe-area-inset-top)) 1.2rem calc(.9rem + env(safe-area-inset-bottom));overflow:hidden}
+.chip{font-size:.7rem;letter-spacing:.22em;color:#C7A24B;border:1px solid rgba(199,162,75,.45);
+  border-radius:999px;padding:.16rem .85rem;position:relative;z-index:5}
+/* 舞台 */
+.stage{flex:1;min-height:0;width:100%;position:relative}
+/* 第一拍：星球遠景拉近 */
+.far{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  transition:opacity .9s}
+.far img{width:30vmin;animation:zoomin 2.8s cubic-bezier(.3,.1,.3,1) forwards;
+  filter:drop-shadow(0 0 40px rgba(160,170,200,.25))}
+@keyframes zoomin{to{width:88vmin}}
+/* 白閃 */
+.wash{position:fixed;inset:0;background:#EAEAE4;opacity:0;pointer-events:none;z-index:4}
+.wash.go{animation:washGo 1s ease-out forwards}
+@keyframes washGo{0%{opacity:0}35%{opacity:1}100%{opacity:0}}
+/* 第二拍：地面近照升起 */
+.groundwrap{position:absolute;inset:0;opacity:0;overflow:hidden;border-radius:14px}
+.groundwrap.on{opacity:1}
+.groundwrap img.bg{position:absolute;left:50%;bottom:-6%;transform:translateX(-50%);
+  min-width:118%;min-height:118%;object-fit:cover;
+  animation:rise 1.6s ease-out forwards}
+@keyframes rise{from{transform:translateX(-50%) translateY(14%)}to{transform:translateX(-50%) translateY(0)}}
+.groundwrap::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(7,10,20,.55) 0%,transparent 38%,transparent 62%,rgba(7,10,20,.78) 100%)}
+/* 居民與關主 */
+.res{position:absolute;left:7%;bottom:9%;width:24%;opacity:0;z-index:3;
+  filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+.res.on{animation:peek 1.4s ease-out forwards}
+@keyframes peek{0%{opacity:0;transform:translateX(-26px)}55%{opacity:1;transform:translateX(4px)}100%{opacity:1;transform:translateX(0)}}
+.host{position:absolute;right:6%;bottom:8%;width:34%;opacity:0;z-index:3;
+  filter:drop-shadow(0 10px 18px rgba(0,0,0,.6))}
+.host.on{animation:hostIn 1.2s cubic-bezier(.2,.9,.3,1) forwards}
+@keyframes hostIn{0%{opacity:0;transform:translateX(34px)}100%{opacity:1;transform:translateX(0)}}
+.hostfloat{animation:hbob 4.6s ease-in-out infinite}
+@keyframes hbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+/* 字幕 */
+.cap{position:relative;z-index:5;width:100%;min-height:7.2em;display:flex;
+  flex-direction:column;justify-content:flex-end}
+.who{font-size:.72rem;letter-spacing:.3em;color:#C7A24B;text-indent:.3em;opacity:0}
+.who.on{opacity:1}
+.say{margin:.3rem 0 0;font-size:1.06rem;line-height:1.9;color:#F2EDE0;
+  letter-spacing:.04em;text-wrap:balance;min-height:4em;
+  font-family:"Songti TC","Noto Serif TC",serif}
+.say.fade{animation:sayIn .7s ease}
+@keyframes sayIn{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.btn{display:block;width:100%;border:0;border-radius:999px;padding:.92rem 1rem;margin-top:.7rem;
+  font:inherit;font-size:1.02rem;font-weight:800;letter-spacing:.18em;text-indent:.18em;
+  color:#0C0F1C;background:#C7A24B;cursor:pointer;opacity:0;pointer-events:none;
+  transition:opacity .6s;position:relative;z-index:5}
+.btn.on{opacity:1;pointer-events:auto}
+.btn:active{transform:translateY(1px)}
+.replay{margin-top:.5rem;color:#8E9094;font-size:.78rem;letter-spacing:.12em;
+  background:none;border:0;cursor:pointer;font-family:inherit;position:relative;z-index:5}
+@media (prefers-reduced-motion: reduce){
+  .far img,.groundwrap img.bg,.res.on,.host.on,.hostfloat{animation:none}
+  .far img{width:88vmin}.res.on,.host.on{opacity:1}.say.fade{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="space"></canvas>
+<div class="wash" id="wash"></div>
+<div class="app">
+  <div class="chip">第 3 週・沉默星球｜降落程序</div>
+
+  <div class="stage">
+    <div class="far" id="far"><img src="assets/silent-far.webp" alt="沉默星球"></div>
+    <div class="groundwrap" id="ground">
+      <img class="bg" src="assets/silent-ground.webp" alt="沉默星球地表">
+      <img class="res" id="res" src="assets/silent-res.webp" alt="沉默居民">
+      <div class="host" id="host"><img class="hostfloat" src="assets/host-owl.webp" alt="草鴞" style="width:100%"></div>
+    </div>
+  </div>
+
+  <div class="cap">
+    <div class="who" id="who">草 鴞 ・ 沉 默 星 球 關 主</div>
+    <p class="say" id="say">&nbsp;</p>
+  </div>
+  <button class="btn" id="go">開 始 降 落 抉 擇</button>
+  <button class="replay" id="replay">↻ 重播登陸過場</button>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var cv=$('space'),cx=cv.getContext('2d'),stars=[];
+function size(){cv.width=innerWidth;cv.height=innerHeight;stars=[];
+  for(var i=0;i<120;i++)stars.push({x:Math.random()*cv.width,y:Math.random()*cv.height,
+    r:Math.random()*1.5+.3,p:Math.random()*Math.PI*2,v:.4+Math.random()*1.2});}
+addEventListener('resize',size);size();
+var warp=true;
+(function frame(t){
+  cx.fillStyle='#070A14';cx.fillRect(0,0,cv.width,cv.height);
+  stars.forEach(function(s){
+    if(warp&&!reduce){s.y+=s.v*6;if(s.y>cv.height)s.y=0;
+      cx.globalAlpha=.7;cx.fillStyle='#E9E4D7';
+      cx.fillRect(s.x,s.y,1.1,s.v*7);}
+    else{var a=reduce?.5:(.26+.4*Math.abs(Math.sin(t/2100+s.p)));
+      cx.globalAlpha=a;cx.fillStyle='#E9E4D7';cx.beginPath();cx.arc(s.x,s.y,s.r,0,7);cx.fill();}
+  });
+  cx.globalAlpha=1;
+  requestAnimationFrame(frame);
+})(0);
+
+var LINES=[
+  '「……噓。聽見了嗎？\n——就是這個，什麼都沒有的聲音。」',
+  '「沉默星球的居民不是不想說話，\n是怕說出口，沒有人接住。」',
+  '「你的任務：讓一句話，被好好聽見。\n準備好了就下來吧——輕一點。」'
+];
+function saySet(txt){
+  var s=$('say');s.classList.remove('fade');void s.offsetWidth;
+  s.innerHTML=txt.replace(/\n/g,'<br>');s.classList.add('fade');
+}
+var step=0;
+function playSeq(){
+  warp=true;step=0;
+  $('far').style.opacity='1';
+  $('ground').classList.remove('on');
+  $('res').classList.remove('on');$('host').classList.remove('on');
+  $('who').classList.remove('on');$('go').classList.remove('on');
+  $('say').innerHTML='&nbsp;';
+  var farImg=$('far').querySelector('img');
+  farImg.style.animation='none';void farImg.offsetWidth;farImg.style.animation='';
+  setTimeout(function(){ // 白閃 + 切地面
+    $('wash').classList.remove('go');void $('wash').offsetWidth;$('wash').classList.add('go');
+    setTimeout(function(){
+      warp=false;
+      $('far').style.opacity='0';
+      $('ground').classList.add('on');
+      var bg=$('ground').querySelector('.bg');
+      bg.style.animation='none';void bg.offsetWidth;bg.style.animation='';
+      setTimeout(function(){ // 居民探頭
+        $('res').classList.add('on');
+        setTimeout(function(){ // 關主走入 + 第一句
+          $('host').classList.add('on');
+          $('who').classList.add('on');
+          nextLine();
+        },1400);
+      },1500);
+    },420);
+  },2800);
+}
+function nextLine(){
+  if(step<LINES.length){
+    saySet(LINES[step]);step++;
+    if(step<LINES.length)setTimeout(nextLine,3400);
+    else setTimeout(function(){$('go').classList.add('on')},2200);
+  }
+}
+$('go').addEventListener('click',function(){
+  alert('（展示到此為止——正式版此處進入沉默星球的降落抉擇鏈）');
+});
+$('replay').addEventListener('click',playSeq);
+playSeq();
+})();
+</script>
+</body>
+</html>
