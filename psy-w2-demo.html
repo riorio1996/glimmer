@@ -151,6 +151,8 @@ footer.note{text-align:center;color:#8E9094;font-size:.72rem;margin-top:.5rem;le
     <div style="width:140px;margin:.3rem auto"><div class="port" style="aspect-ratio:3/4"><img id="nick-photo" src="" alt=""></div></div>
     <div class="panel">
       <input class="field" id="nick" maxlength="8" placeholder="最多 8 個字">
+      <button id="lucky" style="display:block;margin:.45rem auto 0;background:none;border:0;color:#8FB5AE;
+        font:inherit;font-size:.86rem;font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer">手氣不錯？抽一個代號</button>
       <p class="lead" style="margin:.5rem 0 .2rem">設定 4 碼 PIN（換手機找回角色用）</p>
       <input class="field" id="pin" maxlength="4" inputmode="numeric" placeholder="••••">
       <div class="msg" id="nick-msg"></div>
@@ -356,6 +358,13 @@ $('pick-ok').addEventListener('click',function(){
 });
 $('pick-back').addEventListener('click',function(){show('s-id')});
 $('nick-back').addEventListener('click',function(){show('s-pick')});
+/* 抽代號 */
+var LUCKY_A=['微光','星塵','流星','暖訊','夜航','晨星','軌道','彗尾','極光','月蝕'];
+var LUCKY_B=['小隊長','觀測員','領航手','收訊員','修星師','擺渡人','巡邏員','點燈手'];
+$('lucky').addEventListener('click',function(){
+  $('nick').value=LUCKY_A[Math.floor(Math.random()*LUCKY_A.length)]
+                 +LUCKY_B[Math.floor(Math.random()*LUCKY_B.length)];
+});
 /* 建角 */
 $('reg-go').addEventListener('click',function(){
   var nick=$('nick').value.trim(),pin=$('pin').value.trim();
