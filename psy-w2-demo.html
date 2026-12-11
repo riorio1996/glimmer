@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>心理健康宇宙・W2 啟航站（試做）</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{margin:0;background:#070A14;color:#E9E4D7;overflow-x:clip;
+  font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;line-height:1.7}
+#space{position:fixed;inset:0;z-index:0}
+.app{position:relative;z-index:2;max-width:430px;margin:0 auto;min-height:100dvh;
+  display:flex;flex-direction:column;
+  padding:max(1rem,env(safe-area-inset-top)) 1.15rem calc(1.1rem + env(safe-area-inset-bottom))}
+.screen{display:none;flex:1;flex-direction:column}
+.screen.on{display:flex}
+.eyebrow{font-size:.66rem;letter-spacing:.4em;color:#C7A24B;text-align:center;text-indent:.4em}
+h1{font-size:1.5rem;letter-spacing:.24em;color:#F2EDE0;text-align:center;margin:.25rem 0 .1rem;text-indent:.24em}
+h2{font-size:1.15rem;letter-spacing:.2em;color:#F2EDE0;text-align:center;margin:.3rem 0;text-indent:.2em}
+.lead{color:#A9A694;text-align:center;font-size:.85rem;margin:0 0 .6rem}
+.panel{background:rgba(8,11,24,.78);border:1px solid rgba(199,162,75,.3);border-radius:14px;padding:.9rem 1rem;margin:.5rem 0;backdrop-filter:blur(3px)}
+.host{display:flex;gap:.7rem;align-items:flex-start;margin:.6rem 0}
+.host img{width:52px;height:52px;border-radius:50%;border:2px solid #C7A24B;object-fit:cover;flex:none;background:#0C0F1C}
+.host .say{background:rgba(10,14,28,.92);border:1px solid rgba(199,162,75,.4);
+  border-radius:4px 14px 14px 14px;padding:.55rem .85rem;font-size:.9rem;line-height:1.75}
+.host .who{color:#C7A24B;font-size:.7rem;letter-spacing:.18em;margin-bottom:.15rem}
+.btn{display:block;width:100%;border:0;border-radius:999px;padding:.9rem;margin-top:.5rem;
+  font:inherit;font-size:1.02rem;font-weight:800;letter-spacing:.18em;text-indent:.18em;
+  color:#0C0F1C;background:#C7A24B;cursor:pointer}
+.btn:active{transform:translateY(1px)}
+.btn[disabled]{opacity:.35}
+.btn.ghost{background:transparent;color:#C8C3B2;border:1px solid rgba(199,162,75,.45);font-weight:600}
+input.field{width:100%;background:rgba(2,3,10,.8);border:1.5px solid rgba(199,162,75,.4);border-radius:12px;
+  color:#F2EDE0;font:inherit;font-size:1.25rem;font-weight:700;letter-spacing:.1em;
+  padding:.7rem 1rem;text-align:center;text-transform:uppercase}
+input.field:focus{outline:none;border-color:#C7A24B}
+.msg{min-height:1.5em;font-size:.85rem;color:#A9A694;text-align:center;margin:.35rem 0}
+.msg.err{color:#E08A7A}.msg.ok{color:#9CC4A0}
+.grow{flex:1}
+footer.note{text-align:center;color:#8E9094;font-size:.72rem;margin-top:.5rem;letter-spacing:.08em}
+/* 選角 2×3 */
+.roster{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin:.5rem 0}
+.pick{position:relative;border:0;background:none;padding:0;cursor:pointer;aspect-ratio:3/4}
+.port{width:100%;height:100%;background:#06080F;border:3px solid #9A9CA0;border-radius:16px;
+  outline:2px solid #3A3B42;padding:6px;display:flex;align-items:center;justify-content:center}
+.pick.sel .port{border-color:#C7A24B;box-shadow:0 0 0 2px rgba(199,162,75,.5),0 0 22px rgba(199,162,75,.35)}
+.port img{max-width:92%;max-height:92%}
+.pick b{position:absolute;left:6%;right:6%;bottom:5%;font-size:.8rem;letter-spacing:.08em;color:#F2EDE0;
+  background:rgba(2,3,10,.72);border-radius:8px;padding:.14rem .2rem}
+.picked-info{text-align:center;min-height:3.4em;font-size:.86rem}
+.picked-info b{display:block;color:#C7A24B;font-size:1rem}
+/* 登錄卡 */
+.idcard{border:1.5px solid rgba(199,162,75,.55);border-radius:16px;padding:1rem;background:rgba(8,11,24,.8)}
+.idcard .top{display:flex;justify-content:space-between;font-size:.66rem;letter-spacing:.2em;color:#C7A24B;margin-bottom:.5rem}
+.idrow{display:flex;gap:.8rem;align-items:center}
+.idrow .photo{flex:0 0 92px}
+.idrow .photo .port{aspect-ratio:3/4}
+.idcard .nick{font-size:1.25rem;font-weight:800;color:#F2EDE0}
+.idcard .role{color:#C7A24B;font-size:.82rem;margin:.1rem 0 .3rem}
+.idcard .kv{font-size:.8rem;color:#A9A694}
+.idcard .kv span{color:#E9E4D7;margin-left:.4rem}
+.o2{display:flex;justify-content:center;gap:.4rem;margin:.7rem 0 .1rem}
+.o2 img{width:24px}
+.o2cap{text-align:center;color:#A9A694;font-size:.72rem}
+/* 星圖 */
+.starmap{position:relative;width:100%;aspect-ratio:3/4.1;margin:.4rem 0}
+.node{position:absolute;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-50%);width:27%}
+.node img{width:100%;filter:grayscale(.75) brightness(.5);transition:filter 1s}
+.node.lit img{filter:none;animation:glowp 3s ease-in-out infinite}
+@keyframes glowp{0%,100%{filter:drop-shadow(0 0 6px rgba(199,162,75,.4))}50%{filter:drop-shadow(0 0 16px rgba(199,162,75,.8))}}
+.node s{font-size:.68rem;color:#A9A694;text-decoration:none;margin-top:.15rem;white-space:nowrap}
+.node.lit s{color:#C7A24B}
+#routeline{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* 開箱 */
+.crate-zone{display:flex;flex-direction:column;align-items:center;margin:.4rem 0}
+.crate-zone img{width:min(64vw,250px);cursor:pointer;filter:drop-shadow(0 14px 22px rgba(0,0,0,.6))}
+.crate-zone img.shake{animation:shake .5s ease-in-out}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.loot{display:none;text-align:center;border:1.5px solid rgba(199,162,75,.55);border-radius:16px;
+  padding:1rem;background:rgba(10,14,28,.95);margin:.5rem 0}
+.loot img{width:120px;margin:.4rem 0}
+.loot .rar{font-size:.72rem;letter-spacing:.2em;color:#C7A24B}
+.loot .nm{font-size:1.2rem;font-weight:800;color:#F2EDE0}
+.loot .fl{font-size:.84rem;color:#A9A694;line-height:1.7;margin-top:.3rem}
+@media (prefers-reduced-motion: reduce){.node.lit img,.crate-zone img.shake{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="space"></canvas>
+<div class="app">
+
+  <!-- 0 開場 -->
+  <section class="screen on" id="s-intro">
+    <div class="eyebrow">G L I M M E R</div>
+    <h1>微 光 星 系</h1>
+    <p class="lead">心理健康與福祉宇宙・內域星區｜W2 啟航站（試做）</p>
+    <div class="panel">
+      <p style="margin:.2rem 0">大靜默之後，內域星區的星球一顆一顆暗了下來——情緒的漩渦、沉默的沙丘、溫暖的小屋、叢林的霧。</p>
+      <p style="margin:.2rem 0"><b>你，是新一代的引航員。</b>本學期，你將逐站讀懂它們的訊號。</p>
+    </div>
+    <div class="host">
+      <img src="assets/npc-owlet.webp" alt="鵂鶹">
+      <div class="say"><div class="who">鵂鶹・指揮官</div>「今天不趕航程——先建立你的引航員身分，看一眼星圖，領一份首航禮。下週，正式出發。」</div>
+    </div>
+    <div class="grow"></div>
+    <button class="btn" id="go-id">開 始 登 錄</button>
+    <footer class="note">試做版・測試艦隊虛構名單・資料入雲端測試區</footer>
+  </section>
+
+  <!-- 1 學號 -->
+  <section class="screen" id="s-id">
+    <h2>身 分 確 認</h2>
+    <p class="lead">輸入學號，與本班艦隊名單核對</p>
+    <div class="panel">
+      <input class="field" id="sid" placeholder="B11312056" autocomplete="off">
+      <div class="msg" id="sid-msg">測試學號：B11312056、B11416017、B11436062</div>
+    </div>
+    <div class="panel" id="confirm-box" hidden>
+      <p class="lead" style="margin:0">名單核對成功</p>
+      <p style="text-align:center;font-size:1.6rem;font-weight:800;margin:.2rem 0" id="masked">—</p>
+      <p class="lead">是你本人嗎？</p>
+      <button class="btn" id="yes-me">是 ， 就 是 我</button>
+      <button class="btn ghost" id="not-me">不是，重新輸入</button>
+    </div>
+    <div class="panel" id="pin-box" hidden>
+      <p class="lead" style="margin:0">此學號已有角色——輸入 4 碼 PIN 找回</p>
+      <input class="field" id="pin-old" maxlength="4" inputmode="numeric" placeholder="••••">
+      <button class="btn" id="pin-go">找 回 我 的 角 色</button>
+      <div class="msg" id="pin-msg"></div>
+    </div>
+    <div class="grow"></div>
+    <button class="btn ghost" id="back-intro">回上一頁</button>
+  </section>
+
+  <!-- 2 選角 -->
+  <section class="screen" id="s-pick">
+    <h2>選 擇 你 的 引 航 員</h2>
+    <p class="lead">內域星區的六位夥伴正在舷窗後待命</p>
+    <div class="roster" id="roster"></div>
+    <div class="picked-info" id="picked-info">點一下舷窗看介紹</div>
+    <button class="btn" id="pick-ok" disabled>就 是 這 位</button>
+    <button class="btn ghost" id="pick-back">回上一步</button>
+  </section>
+
+  <!-- 3 代號與 PIN -->
+  <section class="screen" id="s-nick">
+    <h2>你 的 星 際 代 號</h2>
+    <p class="lead">整學期的任務都會用這個名字</p>
+    <div style="width:140px;margin:.3rem auto"><div class="port" style="aspect-ratio:3/4"><img id="nick-photo" src="" alt=""></div></div>
+    <div class="panel">
+      <input class="field" id="nick" maxlength="8" placeholder="最多 8 個字">
+      <p class="lead" style="margin:.5rem 0 .2rem">設定 4 碼 PIN（換手機找回角色用）</p>
+      <input class="field" id="pin" maxlength="4" inputmode="numeric" placeholder="••••">
+      <div class="msg" id="nick-msg"></div>
+    </div>
+    <div class="grow"></div>
+    <button class="btn" id="reg-go">完 成 登 錄</button>
+    <button class="btn ghost" id="nick-back">重選角色</button>
+  </section>
+
+  <!-- 4 登錄卡 -->
+  <section class="screen" id="s-card">
+    <h2>引 航 員 登 錄 卡</h2>
+    <div class="idcard">
+      <div class="top"><span>GLIMMER PILOT</span><span id="pilot-no">NO. —</span></div>
+      <div class="idrow">
+        <div class="photo"><div class="port"><img id="card-photo" src="" alt=""></div></div>
+        <div>
+          <div class="nick" id="card-nick">—</div>
+          <div class="role" id="card-role">—</div>
+          <div class="kv">學號<span id="card-sid">—</span></div>
+          <div class="kv">姓名<span id="card-name">—</span></div>
+          <div class="kv">宇宙<span>心理健康與福祉</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="o2" id="o2row"></div>
+    <div class="o2cap">氧氣存量（正式配額：5 瓶滿載起航）</div>
+    <div class="grow"></div>
+    <button class="btn" id="go-map">檢 視 內 域 星 區 星 圖</button>
+  </section>
+
+  <!-- 5 星圖 -->
+  <section class="screen" id="s-map">
+    <h2>內 域 星 區 ・ 星 圖</h2>
+    <div class="starmap" id="starmap">
+      <svg id="routeline" viewBox="0 0 100 137" preserveAspectRatio="none">
+        <path d="M22 18 C 60 24, 76 36, 72 52 C 68 68, 30 70, 28 88 C 27 102, 48 112, 64 122"
+          fill="none" stroke="rgba(199,162,75,.35)" stroke-width="1.1" stroke-dasharray="3 3"/>
+      </svg>
+      <div class="node" style="left:22%;top:18%"><img src="assets/pl-swirl.webp" alt="情緒漩渦星球"><s>W4 情緒漩渦</s></div>
+      <div class="node" style="left:72%;top:38%"><img src="assets/planet-demo.webp" alt="溫暖星球"><s>W5 溫暖</s></div>
+      <div class="node" style="left:28%;top:62%"><img src="assets/pl-jungle.webp" alt="叢林星球"><s>W6 叢林</s></div>
+      <div class="node" style="left:66%;top:84%"><img src="assets/silent-far.webp" alt="沉默星球"><s>W12 沉默</s></div>
+      <div class="node" style="left:40%;top:96%;width:34%"><img src="assets/pl-hole.webp" alt="黑洞"><s>W15 大靜默的中心</s></div>
+    </div>
+    <div class="host">
+      <img src="assets/npc-owlet.webp" alt="鵂鶹">
+      <div class="say"><div class="who">鵂鶹・指揮官</div>「四顆星球正等你讀懂它們的訊號——每完成一站，一顆星亮起。學期最後，我們一起把光送進大靜默的中心。」</div>
+    </div>
+    <button class="btn" id="go-crate">領 取 首 航 禮</button>
+  </section>
+
+  <!-- 6 首航禮開箱 -->
+  <section class="screen" id="s-crate">
+    <h2>首 航 禮 ・ 漂 流 貨 櫃</h2>
+    <p class="lead" id="crate-hint">點擊貨櫃開啟</p>
+    <div class="crate-zone"><img id="crate" src="assets/crate.webp" alt="漂流貨櫃"></div>
+    <div class="loot" id="loot">
+      <div class="rar" id="loot-rar">—</div>
+      <img id="loot-img" src="" alt="">
+      <div class="nm" id="loot-nm">—</div>
+      <div class="fl" id="loot-fl">—</div>
+    </div>
+    <div class="grow"></div>
+    <button class="btn" id="go-final" hidden>完 成 啟 航</button>
+  </section>
+
+  <!-- 7 結尾 -->
+  <section class="screen" id="s-final">
+    <div class="grow"></div>
+    <div class="eyebrow">V O Y A G E &nbsp; B E G I N S</div>
+    <h2>啟 航 完 成</h2>
+    <div class="panel" style="text-align:center">
+      <p style="margin:.2rem 0">引航員 <b id="final-nick" style="color:#C7A24B">—</b> 已登錄內域星區艦隊。</p>
+      <p style="margin:.2rem 0">下週・W3「迷思隕石帶」——<br>記得帶著你的氧氣瓶。</p>
+    </div>
+    <div class="host">
+      <img src="assets/npc-owlet.webp" alt="鵂鶹">
+      <div class="say"><div class="who">鵂鶹・指揮官</div>「出席 1 分已記錄。下課愉快，引航員——下週見。」</div>
+    </div>
+    <div class="grow"></div>
+    <button class="btn ghost" id="replay">↻ 重新體驗（清除本機紀錄）</button>
+  </section>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* 星空 */
+var cv=$('space'),cx=cv.getContext('2d'),stars=[];
+function size(){cv.width=innerWidth;cv.height=innerHeight;stars=[];
+  for(var i=0;i<120;i++)stars.push({x:Math.random()*cv.width,y:Math.random()*cv.height,
+    r:Math.random()*1.5+.3,p:Math.random()*Math.PI*2});}
+addEventListener('resize',size);size();
+(function frame(t){cx.fillStyle='#070A14';cx.fillRect(0,0,cv.width,cv.height);
+  stars.forEach(function(s){var a=reduce?.5:(.26+.4*Math.abs(Math.sin(t/2100+s.p)));
+    cx.globalAlpha=a;cx.fillStyle='#E9E4D7';cx.beginPath();cx.arc(s.x,s.y,s.r,0,7);cx.fill()});
+  cx.globalAlpha=1;if(!reduce)requestAnimationFrame(frame)})(0);
+
+/* 雲端 */
+var SB_URL='https://aecudpweqsxanfpvsaui.supabase.co';
+var SB_ANON='sb_publishable_xQyNxCTeVz4JbHciFpe7aQ_poiG7mZE';
+var RPC={verify:'g_verify',register:'g_register',login:'g_login',me:'g_me',loot:'g_loot'};
+var TOKEN=new URLSearchParams(location.search).get('c')||'Js5O7SYjYM4';
+function api(fn,body){
+  return fetch(SB_URL+'/rest/v1/rpc/'+RPC[fn],{method:'POST',
+    headers:{'Content-Type':'application/json','apikey':SB_ANON,'Authorization':'Bearer '+SB_ANON},
+    body:JSON.stringify(Object.assign({class_token:TOKEN},body||{}))})
+    .then(function(r){return r.json().then(function(j){
+      var st=r.ok?200:r.status;
+      if(j&&j.error){st=/^already_/.test(j.error)?409:400;}
+      return {status:st,j:j};
+    })});
+}
+
+/* 心理宇宙六正選（頭銜與風味文案＝草稿待審） */
+var CHARS=[
+ {img:'assets/char-cat.webp', k:'cat',     name:'黑貓',     title:'雙瞳夜巡',   fl:'一隻眼睛看航道，另一隻眼睛看著你。'},
+ {img:'assets/psy-sloth.webp',k:'sloth',   name:'樹懶',     title:'慢航者',     fl:'星系裡最慢的引航員——但從來沒有迷航過。'},
+ {img:'assets/psy-otter.webp',k:'otter',   name:'海獺',     title:'浪間修理工', fl:'仰漂著也能修好儀表板，順便敲開一顆星塵結晶。'},
+ {img:'assets/psy-scops.webp',k:'scops',   name:'蘭嶼角鴞', title:'夜語者',     fl:'牠聽得懂夜裡沒說完的話。'},
+ {img:'assets/psy-frog.webp', k:'mfrog',   name:'莫氏樹蛙', title:'雨鳴觀測員', fl:'下雨前一小時，牠的預報從不失準。'},
+ {img:'assets/psy-tortoise.webp',k:'tortoise',name:'蘇卡達陸龜',title:'緩步長老',fl:'背上的甲紋，是一張走了八十年的星圖。'}
+];
+var TRE={glass:['常見','玻璃石','assets/t-glass.webp','艙窗外撿到的熔融玻璃，裡面凝著一小片星空。'],
+ pyrite:['常見','黃鐵礦','assets/t-pyrite.webp','肯彎腰撿它的人不是愚人。'],
+ moon:['常見','月岩樣本','assets/t-moon.webp','表面還留著登月靴的印。'],
+ quartz:['少見','黃水晶','assets/t-quartz.webp','和教室下午四點的陽光同一個顏色。'],
+ pall:['少見','橄欖隕石','assets/t-pall.webp','剖面像一片星空玻璃。'],
+ ice:['少見','彗核冰晶','assets/t-ice.webp','封存著太陽系誕生之初的水。'],
+ dust:['稀有','星塵結晶','assets/t-dust.webp','握著會有一點點暖。'],
+ shard:['稀有','「第一道微光」碎片','assets/t-shard.webp','它在你掌心輕輕震動。'],
+ plant:['最稀有','高士佛赤楠','assets/t-plant.webp','整個星系裡，只在你的校園生長。'],
+ o2tank:['補給','氧氣瓶','assets/o2tank.webp','直接回復一瓶氧氣。'],
+ j1:['太空垃圾','衛星殘骸','assets/j1.webp','自動轉為回收零件。'],
+ j2:['太空垃圾','太陽能板陣列','assets/j2.webp','自動轉為回收零件。'],
+ j3:['太空垃圾','圓筒艙體','assets/j3.webp','自動轉為回收零件。'],
+ j4:['太空垃圾','箱型設備艙','assets/j4.webp','自動轉為回收零件。'],
+ j5:['太空垃圾','大八角舷窗','assets/j5.webp','自動轉為回收零件。'],
+ j6:['太空垃圾','引擎殘骸','assets/j6.webp','自動轉為回收零件。']};
+
+var state={sid:null,name:null,pick:null,nick:'',no:null,o2:5};
+function show(id){
+  ['s-intro','s-id','s-pick','s-nick','s-card','s-map','s-crate','s-final']
+  .forEach(function(s){$(s).classList.toggle('on',s===id)});
+  scrollTo(0,0);
+}
+/* 身分 */
+$('go-id').addEventListener('click',function(){show('s-id')});
+$('back-intro').addEventListener('click',function(){show('s-intro')});
+var vTimer=null;
+$('sid').addEventListener('input',function(){
+  clearTimeout(vTimer);
+  var v=$('sid').value.trim().toUpperCase();
+  $('confirm-box').hidden=true;$('pin-box').hidden=true;
+  if(!/^[A-Z]\d{8}$/.test(v)&&!/^[A-Z]\d{4}[A-Z]\d{3}$/.test(v)){
+    $('sid-msg').className='msg';$('sid-msg').textContent='格式：B＋8 碼數字';return}
+  $('sid-msg').textContent='核對名單中…';
+  vTimer=setTimeout(function(){
+    api('verify',{sid:v}).then(function(res){
+      if(res.status===200){
+        state.sid=v;state.name=res.j.masked;
+        $('sid-msg').className='msg ok';$('sid-msg').textContent='找到了！請確認身分';
+        if(res.j.has_pilot){$('pin-box').hidden=false}
+        else{$('masked').textContent=res.j.masked;$('confirm-box').hidden=false}
+      }else{
+        $('sid-msg').className='msg err';
+        $('sid-msg').textContent=res.j&&res.j.error==='not_in_roster'?'不在本班名單——確認掃的是本班連結':'核對失敗（'+((res.j&&res.j.error)||res.status)+'）';
+      }
+    });
+  },500);
+});
+$('yes-me').addEventListener('click',function(){buildRoster();show('s-pick')});
+$('not-me').addEventListener('click',function(){$('sid').value='';$('confirm-box').hidden=true});
+$('pin-go').addEventListener('click',function(){
+  api('login',{sid:state.sid,pin:$('pin-old').value.trim()}).then(function(res){
+    if(res.status===200){
+      state.nick=res.j.nick;state.no=res.j.no;state.o2=res.j.o2;state.pick=res.j['char'];
+      openCard();
+    }else{$('pin-msg').className='msg err';$('pin-msg').textContent='PIN 不正確'}
+  });
+});
+/* 選角 */
+function buildRoster(){
+  var el=$('roster');el.innerHTML='';
+  CHARS.forEach(function(c){
+    var b=document.createElement('button');b.className='pick';
+    b.innerHTML='<div class="port"><img src="'+c.img+'" alt="'+c.name+'"></div><b>'+c.name+'</b>';
+    b.addEventListener('click',function(){
+      state.pick=c.k;
+      document.querySelectorAll('.pick').forEach(function(x){x.classList.toggle('sel',x===b)});
+      $('picked-info').innerHTML='<b>'+c.name+'・'+c.title+'</b>'+c.fl;
+      $('pick-ok').disabled=false;
+    });
+    el.appendChild(b);
+  });
+}
+function charByKey(k){for(var i=0;i<CHARS.length;i++)if(CHARS[i].k===k)return CHARS[i];return CHARS[0]}
+$('pick-ok').addEventListener('click',function(){
+  $('nick-photo').src=charByKey(state.pick).img;show('s-nick');
+});
+$('pick-back').addEventListener('click',function(){show('s-id')});
+$('nick-back').addEventListener('click',function(){show('s-pick')});
+/* 建角 */
+$('reg-go').addEventListener('click',function(){
+  var nick=$('nick').value.trim(),pin=$('pin').value.trim();
+  if(!nick){$('nick-msg').className='msg err';$('nick-msg').textContent='請取個代號';return}
+  if(!/^\d{4}$/.test(pin)){$('nick-msg').className='msg err';$('nick-msg').textContent='PIN 須為 4 位數字';return}
+  $('reg-go').disabled=true;
+  api('register',{sid:state.sid,'char':state.pick,nick:nick,pin:pin}).then(function(res){
+    $('reg-go').disabled=false;
+    if(res.status===200){
+      state.nick=nick;state.no=res.j.no;state.o2=res.j.o2;
+      openCard();
+    }else{
+      $('nick-msg').className='msg err';
+      $('nick-msg').textContent=res.j&&res.j.error==='already_registered'?'此學號已有角色，請回上一頁用 PIN 找回':'建角失敗：'+((res.j&&res.j.error)||res.status);
+    }
+  });
+});
+/* 登錄卡 */
+function openCard(){
+  var c=charByKey(state.pick);
+  $('card-photo').src=c.img;
+  $('card-nick').textContent=state.nick;
+  $('card-role').textContent=c.name+'・'+c.title;
+  $('card-sid').textContent=state.sid;
+  $('card-name').textContent=state.name||'已驗證';
+  $('pilot-no').textContent='NO. '+(state.no||'—');
+  var row=$('o2row');row.innerHTML='';
+  for(var i=0;i<5;i++){
+    var im=document.createElement('img');im.src='assets/o2tank.webp';
+    if(i>=state.o2){im.style.filter='grayscale(1) brightness(.45)';im.style.opacity='.5'}
+    row.appendChild(im);
+  }
+  show('s-card');
+}
+$('go-map').addEventListener('click',function(){
+  show('s-map');
+  setTimeout(function(){
+    document.querySelectorAll('.node').forEach(function(n,i){
+      setTimeout(function(){n.classList.add('lit');
+        setTimeout(function(){if(i<4)n.classList.remove('lit')},1600);
+      },i*700);
+    });
+  },600);
+});
+/* 首航禮 */
+$('go-crate').addEventListener('click',function(){show('s-crate')});
+var opening=false;
+$('crate').addEventListener('click',function(){
+  if(opening)return;opening=true;
+  $('crate-hint').textContent='開啟中…';
+  $('crate').classList.add('shake');
+  api('loot',{sid:state.sid,week:2}).then(function(res){
+    var j=res.j||{};
+    if(res.status===409){$('crate-hint').textContent='首航禮已領過——直接完成啟航';$('go-final').hidden=false;return}
+    if(res.status!==200){$('crate-hint').textContent='開箱失敗：'+((j&&j.error)||res.status);opening=false;return}
+    var t=TRE[j.item]||TRE.glass;
+    $('loot-rar').textContent=t[0];$('loot-nm').textContent=t[1];
+    $('loot-img').src=t[2];$('loot-fl').textContent=t[3];
+    $('crate-hint').textContent=j.kind==='junk'?'是…太空垃圾！已自動轉回收零件':'首航禮入手！';
+    $('loot').style.display='block';
+    $('go-final').hidden=false;
+  });
+});
+$('go-final').addEventListener('click',function(){
+  $('final-nick').textContent=state.nick;show('s-final');
+});
+$('replay').addEventListener('click',function(){location.reload()});
+})();
+</script>
+</body>
+</html>
